@@ -20,27 +20,14 @@ You do not need an extra hotkey, console command, or animation. Essential NPCs r
 - Ignores ambiguous targets, threats, and nonfatal actions by design; AI interpretation is not infallible.
 - Rejects stale classifier results after newer input or save transitions.
 - No ESP, extra hotkeys, or edits to SkyrimNet's ordinary dialogue prompts.
-- Detailed diagnostics.
 
 ## Requirements
 
-- Skyrim SE/AE and matching SKSE64 (tested on runtime 1.6.1170).
+- Skyrim SE/AE and matching SKSE64.
 - Address Library for SKSE Plugins.
-- SkyrimNet 1.4.2 (API v17+; tested with 1.4.2 RC1/API 19) and a configured AI provider.
+- SkyrimNet 1.4.2 (API v17+) and a configured AI provider.
 - Magelight UI 1.5+.
-
-Install the archive using your mod manager, enable it, then launch through SKSE. If upgrading from 0.2.x, replace the previous mod instead of merging its files. Do not enable both versions together.
 
 ## Limitations
 
-This is an early release. Only one identifiable target is resolved per action. Quest aliases and other protections may prevent an NPC from dying. Killing quest-critical NPCs can break quests; save before testing. The NPC dialogue and the classifier run independently, so dialogue may begin before or after a death. Narrative Kill does not simulate physical combat or animate narrated actions.
-
-## Diagnostics
-
-`Documents/My Games/Skyrim Special Edition/SKSE/NarrativeKill.log`
-
-The 0.3.0 build has been tested in-game with ordinary NPCs, essential confirmations and dragons. CI builds the plugin and runs policy tests.
-
-## Credits
-
-Thanks to the SkyrimNet and Magelight teams. Developed with AI-generated code and player-led design and testing.
+This is an early release. Only one identifiable target is resolved per action. Quest aliases and other protections may prevent an NPC from dying. Killing quest-critical NPCs can break quests; make a save beforehand. The NPC dialogue and the classifier run independently, so dialogue may begin before or after a death. Narrative Kill does not simulate physical combat or animate narrated actions.
