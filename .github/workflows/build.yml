@@ -1,0 +1,52 @@
+name: Build Narrative Kill
+on:
+  push:
+    branches: [parallel-classifier]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore dependency cache
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-windows-2022-x64-static-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ports/**') }}
+      - name: Configure CMake and dependencies
+        shell: pwsh
+        run: |
+          $env:VCPKG_DEFAULT_BINARY_CACHE = Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          $vcpkg = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $vcpkg) { $vcpkg = $env:VCPKG_ROOT }
+          if (-not $vcpkg) { throw 'vcpkg not found' }
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DCMAKE_TOOLCHAIN_FILE=$vcpkg/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+      - name: Save dependency cache
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+      - name: Compile
+        run: cmake --build build --config Release --parallel 2
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package MO2 archive
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem build -Filter NarrativeKill.dll -Recurse | Where-Object { $_.FullName -notmatch 'vcpkg_installed' } | Select-Object -First 1
+          if (-not $dll) { throw 'NarrativeKill.dll missing' }
+          New-Item -ItemType Directory -Force mod/SKSE/Plugins | Out-Null
+          Copy-Item $dll.FullName mod/SKSE/Plugins/NarrativeKill.dll
+          Compress-Archive -Path mod/* -DestinationPath NarrativeKill-0.3.0.zip
+          Get-FileHash NarrativeKill-0.3.0.zip -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NarrativeKill-0.3.0
+          path: NarrativeKill-0.3.0.zip
+          if-no-files-found: error

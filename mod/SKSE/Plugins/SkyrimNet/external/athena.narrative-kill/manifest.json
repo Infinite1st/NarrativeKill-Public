@@ -1,0 +1,15 @@
+{
+  "type": "bundle",
+  "id": "athena.narrative-kill",
+  "author": "athena",
+  "version": "0.3.0",
+  "min_skyrimnet_version": "1.4.2",
+  "title": "Narrative Kill",
+  "tagline": "A SkyrimNet addon",
+  "description": "Independent classifier for player-authored lethal roleplay actions.",
+  "tags": [
+    "actions",
+    "roleplay"
+  ],
+  "nsfw": false
+}

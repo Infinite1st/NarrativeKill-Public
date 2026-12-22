@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Narrative Kill</title>
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent;color:#e2c382;font:19px 'Sitka Heading','Sitka Text',Cambria,Georgia,serif}
+body{display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#prompt{box-sizing:border-box;width:min(560px,90vw);margin-bottom:14vh;background:linear-gradient(180deg,rgba(20,14,6,.97),rgba(30,22,10,.97));border:1px solid #80643b;border-radius:5px;box-shadow:0 8px 26px #000b;padding:20px 22px;pointer-events:auto}
+#prompt[hidden]{display:none}
+p{margin:0 0 18px;font-size:1.13em;line-height:1.5}
+.choices{display:flex;gap:12px}
+button{flex:1;font:inherit;cursor:pointer;padding:10px 12px;border:1px solid #80643b;background:rgba(60,45,22,.55);color:#e2c382;border-radius:3px}
+#kill{border-color:#a8513e;color:#edc0ac}
+#kill:focus,#kill:hover{background:#502319;border-color:#c86e5a}
+#cancel:focus,#cancel:hover{background:#55411e;border-color:#cba560}
+button:disabled{opacity:.5;cursor:default}
+</style></head>
+<body><section id="prompt" role="dialog" aria-modal="true" aria-labelledby="message" hidden>
+<p id="message">This character is essential and may be important. Are you sure you want to kill them?</p>
+<div class="choices"><button id="kill" type="button">Kill</button><button id="cancel" type="button">Cancel</button></div>
+</section>
+<script>
+(function(){
+"use strict";
+var current="", prompt=document.getElementById("prompt"), kill=document.getElementById("kill"), cancel=document.getElementById("cancel");
+window.showKillPrompt=function(ticket){current=String(ticket);kill.disabled=false;cancel.disabled=false;prompt.hidden=false;cancel.focus();};
+function choose(choice){if(!current)return;var ticket=current;current="";kill.disabled=true;cancel.disabled=true;prompt.hidden=true;
+if(window.magelight && typeof window.magelight.send==="function") window.magelight.send("killChoice",JSON.stringify({ticket:ticket,choice:choice}));}
+kill.addEventListener("click",function(){choose("kill");});
+cancel.addEventListener("click",function(){choose("cancel");});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&current){e.preventDefault();choose("cancel");}});
+})();
+</script></body></html>
